@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أحبك بـ 20 لغة ❤️</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #060309;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Cairo', 'Poppins', sans-serif;
+            color: #ffffff;
+            overflow: hidden;
+            text-align: center;
+        }
+        /* المرحلة الأولى: عرض كل لغة بمفردها */
+        #step1-box {
+            padding: 20px;
+        }
+        .lang-badge {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            color: #ff758c;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .love-word {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 0 25px rgba(255, 51, 102, 0.85), 0 0 50px rgba(255, 51, 102, 0.4);
+            min-height: 1.4em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .counter {
+            position: absolute;
+            bottom: 8%;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        /* المرحلة الثانية: شكل القلب النهائي */
+        #step2-box {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4vh 15px;
+        }
+        .heart-title {
+            font-size: clamp(1.3rem, 3.5vw, 2.1rem);
+            font-weight: 800;
+            color: #ff758c;
+            text-shadow: 0 0 20px rgba(255, 51, 102, 0.6);
+            z-index: 2;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .bottom-area {
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .final-msg {
+            font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+            font-weight: 700;
+            color: #ffd6e0;
+            text-shadow: 0 0 18px rgba(255, 51, 102, 0.8);
+        }
+        .replay-btn {
+            padding: 8px 22px;
+            font-size: 0.95rem;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(255, 42, 109, 0.85);
+            border: 1px solid #ff758c;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+        .replay-btn:hover {
+            background: #ff2a6d;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة عرض اللغات واحدة تلو الأخرى -->
+    <div id="step1-box">
+        <div class="lang-badge" id="lang-name"></div>
+        <div class="love-word" id="word-text"></div>
+    </div>
+    <div class="counter" id="counter-text"></div>
+
+    <!-- شاشة القلب النهائية -->
+    <div id="step2-box">
+        <div class="heart-title">Love in 20 Languages ❤️</div>
+        <canvas id="heartCanvas"></canvas>
+        <div class="bottom-area">
+            <div class="final-msg">بكل لغات العالم.. بحبك 🥰</div>
+            <button class="replay-btn" onclick="restart()">إعادة العرض ↻</button>
+        </div>
+    </div>
+
+<script>
+const loveList = [
+    { lang: "العربية 🇪🇬", word: "بحبك" },
+    { lang: "English 🇬🇧", word: "I Love You" },
+    { lang: "Français 🇫🇷", word: "Je t'aime" },
+    { lang: "Español 🇪🇸", word: "Te Amo" },
+    { lang: "Italiano 🇮🇹", word: "Ti Amo" },
+    { lang: "Deutsch 🇩🇪", word: "Ich liebe dich" },
+    { lang: "한국어 🇰🇷", word: "사랑해" },
+    { lang: "日本語 🇯🇵", word: "愛してる" },
+    { lang: "Русский 🇷🇺", word: "Я тебя люблю" },
+    { lang: "Türkçe 🇹🇷", word: "Seni Seviyorum" },
+    { lang: "Ελληνικά 🇬🇷", word: "Σ'αγαπώ" },
+    { lang: "Português 🇵🇹", word: "Eu te amo" },
+    { lang: "Nederlands 🇳🇱", word: "Ik hou van jou" },
+    { lang: "Svenska 🇸🇪", word: "Jag älskar dig" },
+    { lang: "Polski 🇵🇱", word: "Kocham Cię" },
+    { lang: "हिन्दी 🇮🇳", word: "मैं तुमसे प्यार करता हूँ" },
+    { lang: "中文 🇨🇳", word: "我爱你" },
+    { lang: "Kiswahili 🇰🇪", word: "Nakupenda" },
+    { lang: "Română 🇷🇴", word: "Te iubesc" },
+    { lang: "Tagalog 🇵🇭", word: "Mahal kita" }
+];
+
+const step1Box = document.getElementById('step1-box');
+const step2Box = document.getElementById('step2-box');
+const langName = document.getElementById('lang-name');
+const wordText = document.getElementById('word-text');
+const counterText = document.getElementById('counter-text');
+
+let index = 0;
+const speedMs = 800; // سرعة ظهور كل لغة بالملي ثانية
+
+function showNextLanguage() {
+    if (index < loveList.length) {
+        const item = loveList[index];
+        langName.textContent = item.lang;
+        wordText.textContent = item.word;
+        counterText.textContent = `${index + 1} / ${loveList.length}`;
+        index++;
+        setTimeout(showNextLanguage, speedMs);
+    } else {
+        // الانتقال لشاشة القلب المكون من الـ 20 لغة
+        step1Box.style.display = 'none';
+        counterText.style.display = 'none';
+        step2Box.style.display = 'flex';
+        drawHeartOfWords();
+    }
+}
+
+function drawHeartOfWords() {
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, width, height);
+
+    const centerX = width / 2;
+    const centerY = height / 2 - 5;
+    const scale = Math.min(width, height) / 41;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // رسم القلب بطبقتين (حدود خارجية + طبقة داخلية) ليكون واضحاً وممتلئاً
+    const layers = [
+        { mult: 1.0, count: 60, size: Math.max(11, scale * 0.72), color1: '#ff3366', color2: '#ffffff' },
+        { mult: 0.68, count: 40, size: Math.max(10, scale * 0.62), color1: '#ff85a2', color2: '#ffd6e0' }
+    ];
+
+    let wordIdx = 0;
+    layers.forEach(layer => {
+        for (let i = 0; i < layer.count; i++) {
+            const t = (i / layer.count) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+            const x = centerX + hx * scale * layer.mult;
+            const y = centerY + hy * scale * layer.mult;
+
+            const word = loveList[wordIdx % loveList.length].word;
+            wordIdx++;
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.font = `700 ${layer.size}px 'Cairo', 'Poppins', sans-serif`;
+            ctx.fillStyle = (i % 2 === 0) ? layer.color1 : layer.color2;
+            ctx.shadowColor = '#ff1a53';
+            ctx.shadowBlur = 10;
+            ctx.fillText(word, 0, 0);
+            ctx.restore();
+        }
+    });
+
+    // قلب صغير واضح في منتصف القلب الكبير
+    ctx.save();
+    ctx.font = `${Math.floor(scale * 1.8)}px sans-serif`;
+    ctx.shadowColor = '#ff1a53';
+    ctx.shadowBlur = 20;
+    ctx.fillText('❤️', centerX, centerY);
+    ctx.restore();
+}
+
+window.addEventListener('resize', () => {
+    if (step2Box.style.display === 'flex') {
+        drawHeartOfWords();
+    }
+});
+
+function restart() {
+    index = 0;
+    step2Box.style.display = 'none';
+    step1Box.style.display = 'block';
+    counterText.style.display = 'block';
+    showNextLanguage();
+}
+
+showNextLanguage();
+</script>
+</body>
+</html>
